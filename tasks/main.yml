@@ -1,0 +1,28 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for nginx
+    - name: Установить Nginx (Debian/Ubuntu)
+      ansible.builtin.apt:
+        name:
+          - nginx
+        state: present
+        update_cache: yes
+
+    - name: Настроить конфигурацию Nginx для LightHouse
+      ansible.builtin.template:
+        src: "lighthouse.conf.j2"
+        dest: "/etc/nginx/conf.d/lighthouse.conf"
+        mode: "0644"
+      notify: Restart Nginx
+
+    - name: Удалить дефолтный сайт Nginx (чтобы не перебивал 80 порт)
+      ansible.builtin.file:
+        path: "/etc/nginx/sites-enabled/default"
+        state: absent
+      notify: Restart Nginx
+
+    - name: Запустить и включить автозагрузку Nginx
+      ansible.builtin.systemd:
+        name: nginx
+        state: started
+        enabled: yes
